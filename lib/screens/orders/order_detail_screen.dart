@@ -19,6 +19,7 @@ import '../../widgets/common/detail_widgets.dart';
 import '../../widgets/common/status_badge.dart';
 import '../../widgets/layout/detail_page.dart';
 import '../../widgets/layout/kpi_strip.dart';
+import 'order_invoice_action.dart';
 import 'orders_screen.dart';
 
 /// A single order view: headline figures, the pricing breakdown, linked
@@ -96,6 +97,13 @@ class OrderDetailScreen extends StatelessWidget {
               label: const Text('Edit'),
             )
           : null,
+      actions: [
+        OutlinedButton.icon(
+          onPressed: () => generateOrderInvoice(context, order),
+          icon: const Icon(Icons.description_outlined, size: 18),
+          label: const Text('Invoice'),
+        ),
+      ],
       menu: [
         if (canCreate)
           DetailAction(

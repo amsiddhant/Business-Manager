@@ -601,6 +601,10 @@ class _BusinessFormDialogState extends State<_BusinessFormDialog> {
   late final TextEditingController _description;
   late final TextEditingController _website;
   late final TextEditingController _country;
+  late final TextEditingController _gstin;
+  late final TextEditingController _address;
+  late final TextEditingController _email;
+  late final TextEditingController _phone;
   late final TextEditingController _foundedBy;
   late final TextEditingController _ownedBy;
   late final TextEditingController _facebook;
@@ -635,6 +639,10 @@ class _BusinessFormDialogState extends State<_BusinessFormDialog> {
     _description = TextEditingController(text: b?.description ?? '');
     _website = TextEditingController(text: b?.website ?? '');
     _country = TextEditingController(text: b?.country ?? 'India');
+    _gstin = TextEditingController(text: b?.gstin ?? '');
+    _address = TextEditingController(text: b?.address ?? '');
+    _email = TextEditingController(text: b?.email ?? '');
+    _phone = TextEditingController(text: b?.phone ?? '');
     _foundedBy = TextEditingController(text: b?.foundedBy ?? '');
     _ownedBy = TextEditingController(text: b?.ownedBy ?? '');
     _facebook = TextEditingController(text: b?.facebookUrl ?? '');
@@ -660,6 +668,10 @@ class _BusinessFormDialogState extends State<_BusinessFormDialog> {
     _description.dispose();
     _website.dispose();
     _country.dispose();
+    _gstin.dispose();
+    _address.dispose();
+    _email.dispose();
+    _phone.dispose();
     _foundedBy.dispose();
     _ownedBy.dispose();
     _facebook.dispose();
@@ -726,6 +738,21 @@ class _BusinessFormDialogState extends State<_BusinessFormDialog> {
                   ),
                   AppTextField(label: 'Country', controller: _country),
                 ]),
+                AppTextField(
+                  label: 'Business Address',
+                  controller: _address,
+                  maxLines: 2,
+                  helper: 'Printed on invoices.',
+                ),
+                FormRow([
+                  AppTextField(
+                    label: 'GSTIN',
+                    controller: _gstin,
+                    helper: 'GST number printed on invoices.',
+                  ),
+                  AppTextField(label: 'Contact Email', controller: _email),
+                ]),
+                AppTextField(label: 'Contact Phone', controller: _phone),
                 FormRow([
                   AppDropdown<CompanySize>(
                     label: 'Company Size',
@@ -925,6 +952,10 @@ class _BusinessFormDialogState extends State<_BusinessFormDialog> {
       type: _type.trim(),
       website: _website.text.trim(),
       country: _country.text.trim(),
+      gstin: _gstin.text.trim().toUpperCase(),
+      address: _address.text.trim(),
+      email: _email.text.trim(),
+      phone: _phone.text.trim(),
       currency: _currency,
       size: _size,
       status: _status,

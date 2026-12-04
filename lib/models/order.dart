@@ -18,6 +18,7 @@ class Order {
     this.orderDate,
     this.quantity = 1,
     this.sellingCost = Money.zero,
+    this.gstPercent = 0,
     this.discount = Money.zero,
     this.shippingRevenue = Money.zero,
     this.otherRevenue = Money.zero,
@@ -41,6 +42,17 @@ class Order {
 
   /// Selling price per unit at time of order.
   final Money sellingCost;
+
+  /// GST rate (e.g. 18) that [sellingCost] already includes. 0 = no GST.
+  final double gstPercent;
+
+  /// Per-unit selling cost excluding GST, derived from the GST-inclusive
+  /// [sellingCost] and [gstPercent]; stored with the order for invoicing.
+  Money get sellingCostExGst =>
+      gstPercent <= 0 ? sellingCost : sellingCost / (1 + gstPercent / 100);
+
+  /// GST portion of the product revenue (inclusive price − ex-GST price).
+  Money get gstAmount => (sellingCost - sellingCostExGst) * quantity;
   final Money discount;
   final Money shippingRevenue;
   final Money otherRevenue;
@@ -152,6 +164,8 @@ class Order {
         if (orderDate != null) 'orderDate': orderDate!.toIso8601String(),
         'quantity': quantity,
         'sellingCostMinor': sellingCost.minor,
+        'gstPercent': gstPercent,
+        'sellingCostExGstMinor': sellingCostExGst.minor,
         'discountMinor': discount.minor,
         'shippingRevenueMinor': shippingRevenue.minor,
         'otherRevenueMinor': otherRevenue.minor,
@@ -174,6 +188,7 @@ class Order {
         orderDate: parseDate(map['orderDate']),
         quantity: (map['quantity'] as num?)?.toInt() ?? 1,
         sellingCost: Money((map['sellingCostMinor'] as num?)?.toInt() ?? 0),
+        gstPercent: (map['gstPercent'] as num?)?.toDouble() ?? 0,
         discount: Money((map['discountMinor'] as num?)?.toInt() ?? 0),
         shippingRevenue:
             Money((map['shippingRevenueMinor'] as num?)?.toInt() ?? 0),
@@ -197,6 +212,7 @@ class Order {
     DateTime? orderDate,
     int? quantity,
     Money? sellingCost,
+    double? gstPercent,
     Money? discount,
     Money? shippingRevenue,
     Money? otherRevenue,
@@ -218,6 +234,7 @@ class Order {
         orderDate: orderDate ?? this.orderDate,
         quantity: quantity ?? this.quantity,
         sellingCost: sellingCost ?? this.sellingCost,
+        gstPercent: gstPercent ?? this.gstPercent,
         discount: discount ?? this.discount,
         shippingRevenue: shippingRevenue ?? this.shippingRevenue,
         otherRevenue: otherRevenue ?? this.otherRevenue,

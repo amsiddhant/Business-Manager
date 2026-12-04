@@ -33,6 +33,7 @@ import '../../services/smart/suggestion_service.dart';
 import '../../widgets/data/app_data_grid.dart';
 import '../../widgets/layout/app_page.dart';
 import '../../widgets/layout/kpi_strip.dart';
+import 'order_invoice_action.dart';
 
 /// Lists orders for the selected scope with full CRUD gated by permission:
 /// headline figures, status quick filters, column filters, saved views,
@@ -489,7 +490,6 @@ class _RowActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!canEdit && !canDelete && !canCreate) return const SizedBox.shrink();
     // Statuses that remove the order from recognised revenue/cost.
     final canCancel = canEdit && order.status != OrderStatus.cancelled;
     final canReturn = canEdit && order.status != OrderStatus.returned;
@@ -499,6 +499,11 @@ class _RowActions extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
+        IconButton(
+          tooltip: 'Invoice',
+          icon: const Icon(Icons.description_outlined, size: 18),
+          onPressed: () => generateOrderInvoice(context, order),
+        ),
         if (canEdit)
           IconButton(
             tooltip: 'Edit',
@@ -897,6 +902,7 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _quantity;
   late final TextEditingController _selling;
+  late final TextEditingController _gst;
   late final TextEditingController _discount;
   late final TextEditingController _shipping;
   late final TextEditingController _other;
@@ -924,6 +930,8 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
         text: o == null || o.sellingCost.isZero
             ? ''
             : o.sellingCost.major.toString());
+    _gst = TextEditingController(
+        text: o == null || o.gstPercent <= 0 ? '' : '${o.gstPercent}');
     _discount = TextEditingController(
         text: o == null || o.discount.isZero
             ? ''
@@ -1030,6 +1038,7 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
   void dispose() {
     _quantity.dispose();
     _selling.dispose();
+    _gst.dispose();
     _discount.dispose();
     _shipping.dispose();
     _other.dispose();
@@ -1146,6 +1155,40 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
                     ),
                   ),
                 const FormGap(),
+                AppTextField(
+                  label: 'GST %',
+                  controller: _gst,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  hintText: 'e.g. 18',
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    final n = double.tryParse(v.trim());
+                    return n == null || n < 0 || n > 100
+                        ? 'Enter a GST rate between 0 and 100'
+                        : null;
+                  },
+                  helper: 'Selling cost includes GST; the ex-GST price is '
+                      'calculated and stored for the invoice.',
+                ),
+                ListenableBuilder(
+                  listenable: Listenable.merge([_selling, _gst]),
+                  builder: (context, _) {
+                    final o = _preview();
+                    if (o.gstPercent <= 0) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(
+                        'Selling cost excl. GST: '
+                        '${MoneyFormatter.format(o.sellingCostExGst, currency)}'
+                        ' per unit',
+                        style: TextStyle(
+                            fontSize: 12, color: context.tokens.textSecondary),
+                      ),
+                    );
+                  },
+                ),
+                const FormGap(),
                 FormRow([
                   AppMoneyField(
                     symbol: symbol,
@@ -1179,7 +1222,7 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
                 const FormGap(),
                 _LiveTotals(
                   listenable: Listenable.merge(
-                      [_quantity, _selling, _buying, _discount, _shipping, _other]),
+                      [_quantity, _selling, _gst, _buying, _discount, _shipping, _other]),
                   preview: _preview,
                   currency: currency,
                 ),
@@ -1227,6 +1270,7 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
         productName: '',
         quantity: int.tryParse(_quantity.text.trim()) ?? 0,
         sellingCost: Money.parse(_selling.text),
+        gstPercent: double.tryParse(_gst.text.trim()) ?? 0,
         discount: Money.parse(_discount.text),
         shippingRevenue: Money.parse(_shipping.text),
         otherRevenue: Money.parse(_other.text),
@@ -1256,6 +1300,7 @@ class _OrderFormDialogState extends State<_OrderFormDialog> {
       orderDate: _orderDate ?? DateTime.now(),
       quantity: int.tryParse(_quantity.text.trim()) ?? 1,
       sellingCost: Money.parse(_selling.text),
+      gstPercent: double.tryParse(_gst.text.trim()) ?? 0,
       discount: Money.parse(_discount.text),
       shippingRevenue: Money.parse(_shipping.text),
       otherRevenue: Money.parse(_other.text),

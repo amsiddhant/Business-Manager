@@ -15,6 +15,7 @@ class Product {
     this.url = '',
     this.sku = '',
     this.category = '',
+    this.kind = ProductKind.goods,
     this.status = EntityStatus.active,
     this.comments = const [],
     this.audit = const AuditFields(),
@@ -34,6 +35,9 @@ class Product {
   final String url;
   final String sku;
   final String category;
+
+  /// Physical goods or an IT service; picks the invoice terms.
+  final ProductKind kind;
   final EntityStatus status;
 
   /// Discussion thread embedded on the product document.
@@ -64,6 +68,7 @@ class Product {
         'url': url,
         'sku': sku,
         'category': category,
+        'kind': kind.wire,
         'status': status.wire,
         'comments': comments.map((c) => c.toMap()).toList(),
         ...audit.toMap(),
@@ -79,6 +84,7 @@ class Product {
         url: map['url'] as String? ?? '',
         sku: map['sku'] as String? ?? '',
         category: map['category'] as String? ?? '',
+        kind: ProductKind.fromWire(map['kind'] as String?),
         status: EntityStatus.fromWire(map['status'] as String?),
         comments: EntityComment.listFrom(map['comments']),
         audit: AuditFields.fromMap(map),
@@ -93,6 +99,7 @@ class Product {
     String? url,
     String? sku,
     String? category,
+    ProductKind? kind,
     EntityStatus? status,
     List<EntityComment>? comments,
     AuditFields? audit,
@@ -107,6 +114,7 @@ class Product {
         url: url ?? this.url,
         sku: sku ?? this.sku,
         category: category ?? this.category,
+        kind: kind ?? this.kind,
         status: status ?? this.status,
         comments: comments ?? this.comments,
         audit: audit ?? this.audit,

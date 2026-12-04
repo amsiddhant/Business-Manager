@@ -20,6 +20,26 @@ class ReleaseNote {
 /// Every release, newest first. Add an entry with each version bump.
 const List<ReleaseNote> kReleaseNotes = [
   ReleaseNote(
+    version: '2.1.0',
+    date: 'December 2026',
+    title: 'Order invoices with GST',
+    highlights: [
+      'Every order has an Invoice button, in the orders list and on the order '
+          'page. It opens a preview where you can review the invoice, then '
+          'Save as PDF or Print.',
+      'The invoice fills itself in from the order: business name, address '
+          'and GSTIN, order number, date, customer, product and amounts.',
+      'Orders have a GST % field. The selling cost you enter includes GST, '
+          'and the price without GST is worked out and saved with the order.',
+      'The invoice shows the price without GST, the GST amount and the '
+          'total, plus any shipping, other charges and discount.',
+      'Business settings now have Business Address, GSTIN, Contact Email and '
+          'Contact Phone, which are printed on invoices.',
+      'Products have a Type: Product (E-commerce) or IT Service. Each invoice '
+          'prints simple terms and notes that match its type.',
+    ],
+  ),
+  ReleaseNote(
     version: '2.0.0',
     date: 'October 2026',
     title: 'On-device AI: forecasts, unusual-spend checks and smarter forms',

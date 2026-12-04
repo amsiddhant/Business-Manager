@@ -697,6 +697,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _sku;
   late final TextEditingController _category;
   late EntityStatus _status;
+  late ProductKind _kind;
   String? _businessId;
 
   Product? get _existing => widget.existing;
@@ -730,6 +731,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _sku = TextEditingController(text: copy ? '' : p?.sku ?? '');
     _category = TextEditingController(text: p?.category ?? '');
     _status = p?.status ?? EntityStatus.active;
+    _kind = p?.kind ?? ProductKind.goods;
     _businessId = p?.businessId ??
         widget.preselectBusinessId ??
         (widget.businesses.isNotEmpty ? widget.businesses.first.id : null);
@@ -805,6 +807,15 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                     helper: 'Groups products in filters and reports.',
                   ),
                 ]),
+                const FormGap(),
+                AppDropdown<ProductKind>(
+                  label: 'Type',
+                  value: _kind,
+                  items: ProductKind.values,
+                  itemLabel: (k) => k.label,
+                  helper: 'Decides which terms & notes print on its invoice.',
+                  onChanged: (v) => setState(() => _kind = v ?? _kind),
+                ),
                 const FormGap(),
                 AppDropdown<EntityStatus>(
                   label: 'Status',
@@ -896,6 +907,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       url: _url.text.trim(),
       sku: _sku.text.trim(),
       category: _category.text.trim(),
+      kind: _kind,
       status: _status,
     );
     try {

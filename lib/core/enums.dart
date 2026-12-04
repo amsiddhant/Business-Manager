@@ -49,6 +49,22 @@ enum EntityStatus {
   }
 }
 
+/// What a product is. Decides which terms & notes its invoice prints: physical
+/// goods sold online, or an IT service / software.
+enum ProductKind {
+  goods('GOODS', 'Product (E-commerce)'),
+  itService('IT_SERVICE', 'IT Service');
+
+  const ProductKind(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static ProductKind fromWire(String? value) => ProductKind.values.firstWhere(
+        (e) => e.wire == value,
+        orElse: () => ProductKind.goods,
+      );
+}
+
 /// Operational lifecycle of a business: whether it is still trading or has been
 /// wound down. Kept distinct from [EntityStatus] (which handles archive /
 /// visibility soft-deletion) so the two axes never conflate — a business can be

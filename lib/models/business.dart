@@ -36,6 +36,10 @@ class Business {
     this.website = '',
     this.currency = CurrencyCode.inr,
     this.country = 'India',
+    this.gstin = '',
+    this.address = '',
+    this.email = '',
+    this.phone = '',
     this.size = CompanySize.small,
     this.status = EntityStatus.active,
     this.lifecycle = BusinessLifecycle.active,
@@ -61,6 +65,14 @@ class Business {
   final String website;
   final CurrencyCode currency;
   final String country;
+
+  /// GST registration number, set by the business owner; printed on invoices.
+  final String gstin;
+
+  /// Postal address, contact email and phone — printed on invoices.
+  final String address;
+  final String email;
+  final String phone;
   final CompanySize size;
   final EntityStatus status;
 
@@ -149,6 +161,10 @@ class Business {
         'website': website,
         'currency': currency.wire,
         'country': country,
+        'gstin': gstin,
+        'address': address,
+        'email': email,
+        'phone': phone,
         'size': size.wire,
         'status': status.wire,
         'lifecycle': lifecycle.wire,
@@ -175,6 +191,10 @@ class Business {
         website: map['website'] as String? ?? '',
         currency: CurrencyCode.fromWire(map['currency'] as String?),
         country: map['country'] as String? ?? '',
+        gstin: map['gstin'] as String? ?? '',
+        address: map['address'] as String? ?? '',
+        email: map['email'] as String? ?? '',
+        phone: map['phone'] as String? ?? '',
         size: CompanySize.fromWire(map['size'] as String?),
         status: EntityStatus.fromWire(map['status'] as String?),
         lifecycle: BusinessLifecycle.fromWire(map['lifecycle'] as String?),
@@ -201,6 +221,10 @@ class Business {
     String? website,
     CurrencyCode? currency,
     String? country,
+    String? gstin,
+    String? address,
+    String? email,
+    String? phone,
     CompanySize? size,
     EntityStatus? status,
     BusinessLifecycle? lifecycle,
@@ -226,6 +250,10 @@ class Business {
         website: website ?? this.website,
         currency: currency ?? this.currency,
         country: country ?? this.country,
+        gstin: gstin ?? this.gstin,
+        address: address ?? this.address,
+        email: email ?? this.email,
+        phone: phone ?? this.phone,
         size: size ?? this.size,
         status: status ?? this.status,
         lifecycle: lifecycle ?? this.lifecycle,
